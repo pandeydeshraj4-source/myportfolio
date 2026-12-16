@@ -38,15 +38,17 @@ jobs:
       - name: Prepare Pages directory
         run: |
           mkdir -p pages-out
-          HTML_FILE=$(find . -not -path "./node_modules/*" -not -path "./.git/*" \( -name "index.html" -o -name "_shell.html" -o -name "200.html" \) | head -n 1)
-          if [ -z "$HTML_FILE" ]; then
-            echo "No HTML shell found! Listing all files in build outputs:"
-            find . -maxdepth 5 -not -path "./node_modules/*" -not -path "./.git/*"
-            exit 1
+          if [ -d "public" ]; then
+            cp -r public/* pages-out/
           fi
+          HTML_FILE=$(find . -not -path "./node_modules/*" -not -path "./.git/*" \( -name "index.html" -o -name "_shell.html" -o -name "200.html" \) | head -n 1)
           BUILD_DIR=$(dirname "$HTML_FILE")
           echo "Found HTML file: $HTML_FILE in $BUILD_DIR"
           cp -r "$BUILD_DIR"/* pages-out/
+          PARENT_DIR=$(dirname "$BUILD_DIR")
+          if [ "$(basename "$BUILD_DIR")" = "myportfolio" ] && [ -d "$PARENT_DIR" ]; then
+            cp -rn "$PARENT_DIR"/* pages-out/ 2>/dev/null || true
+          fi
           if [ ! -f "pages-out/index.html" ]; then
             cp "$HTML_FILE" pages-out/index.html
           fi

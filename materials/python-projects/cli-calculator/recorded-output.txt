@@ -1,0 +1,6 @@
+
+Simple Calculator
+Enter the first number: ⟦12⟧
+Enter an operator (+, -, *, /): ⟦*⟧
+Enter the second number: ⟦7.5⟧
+Result: 90.0

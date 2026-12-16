@@ -1,0 +1,10 @@
+For accessing your Bank Details
+Enter your credentials
+Enter your 12-digit card number: ⟦123456789123⟧
+Enter the name of card holder: ⟦Desh Raj Pandey⟧
+Enter the mobile number linked to the Bank Account: ⟦9999999999⟧
+
+--- Account Details Found ---
+Name: Desh Raj Pandey
+Bank name: State Bank Of India
+Your Balance: 5,678

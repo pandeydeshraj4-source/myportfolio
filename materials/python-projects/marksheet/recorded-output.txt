@@ -1,0 +1,16 @@
+welcome to the marksheet
+enter your name: ⟦Desh Raj Pandey⟧
+enter your class: ⟦12th A⟧
+enter your roll no: ⟦1⟧
+
+Marksheet for desh raj pandey
+Class: 12th A
+Roll No: 1
+Marks:
+  Physics: 98
+  Chemistry: 97
+  Biology: 95
+  Maths: 91
+  English: 94
+Total: 475
+Percentage: 95.00%

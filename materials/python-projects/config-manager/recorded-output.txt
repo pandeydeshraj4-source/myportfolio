@@ -1,0 +1,10 @@
+>>> add_setting(test_settings, ('Notifications', 'Enabled'))
+Setting 'notifications' added with value 'enabled' successfully!
+>>> update_setting(test_settings, ('theme', 'Light'))
+Setting 'theme' updated to 'light' successfully!
+>>> delete_setting(test_settings, 'language')
+Setting 'language' deleted successfully!
+>>> print(view_settings(test_settings))
+Current User Settings:
+Theme: light
+Notifications: enabled

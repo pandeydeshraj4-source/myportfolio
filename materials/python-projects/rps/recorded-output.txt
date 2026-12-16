@@ -1,0 +1,5 @@
+Welcome to Rock, Paper and Scissors game
+Enter rock, paper, scissors: ⟦rock⟧
+Computer: scissors
+You win
+Thanks for playing!

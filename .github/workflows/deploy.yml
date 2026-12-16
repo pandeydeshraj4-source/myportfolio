@@ -37,11 +37,18 @@ jobs:
 
       - name: Prepare Pages directory
         run: |
-          mkdir -p pages-out pages-out/myportfolio
+          mkdir -p pages-out pages-out/myportfolio pages-out/media pages-out/myportfolio/media
           if [ -d "public" ]; then
             cp -r public/* pages-out/
             cp -r public/* pages-out/myportfolio/
           fi
+          # Copy any media folder from root or public into both /media and /myportfolio/media
+          for MDIR in media public/media src/media; do
+            if [ -d "$MDIR" ]; then
+              cp -r "$MDIR"/* pages-out/media/ 2>/dev/null || true
+              cp -r "$MDIR"/* pages-out/myportfolio/media/ 2>/dev/null || true
+            fi
+          done
           HTML_FILE=$(find . -not -path "./node_modules/*" -not -path "./.git/*" \( -name "index.html" -o -name "_shell.html" -o -name "200.html" \) | head -n 1)
           BUILD_DIR=$(dirname "$HTML_FILE")
           echo "Found HTML file: $HTML_FILE in $BUILD_DIR"

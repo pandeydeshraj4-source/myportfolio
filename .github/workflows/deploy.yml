@@ -37,31 +37,60 @@ jobs:
 
       - name: Prepare Pages directory
         run: |
-          mkdir -p pages-out pages-out/myportfolio pages-out/media pages-out/myportfolio/media
-          if [ -d "public" ]; then
-            cp -r public/* pages-out/
-            cp -r public/* pages-out/myportfolio/
+          rm -rf pages-out
+          mkdir -p pages-out/myportfolio pages-out/media pages-out/myportfolio/media
+
+          # Locate the real built client output directory (never root ".")
+          BUILD_DIR=""
+          for CANDIDATE in \
+            ".output/public" \
+            "dist/client" \
+            "dist/public" \
+            "dist" \
+            "build/client" \
+            "build"; do
+            if [ -f "$CANDIDATE/index.html" ] || [ -f "$CANDIDATE/_shell.html" ] || [ -f "$CANDIDATE/200.html" ]; then
+              BUILD_DIR="$CANDIDATE"
+              break
+            fi
+          done
+
+          if [ -z "$BUILD_DIR" ]; then
+            HTML_FILE=$(find . -maxdepth 4 -not -path "./node_modules/*" -not -path "./.git/*" -not -path "./index.html" \( -name "index.html" -o -name "_shell.html" -o -name "200.html" \) | head -n 1)
+            BUILD_DIR=$(dirname "$HTML_FILE")
           fi
-          # Copy any media folder from root or public into both /media and /myportfolio/media
+
+          echo "Using BUILD_DIR: $BUILD_DIR"
+          cp -r "$BUILD_DIR"/* pages-out/
+          cp -r "$BUILD_DIR"/* pages-out/myportfolio/
+
+          # Copy public/ assets and all media files into both /media and /myportfolio/media
+          if [ -d "public" ]; then
+            cp -rn public/* pages-out/ 2>/dev/null || true
+            cp -rn public/* pages-out/myportfolio/ 2>/dev/null || true
+          fi
+
           for MDIR in media public/media src/media; do
             if [ -d "$MDIR" ]; then
               cp -r "$MDIR"/* pages-out/media/ 2>/dev/null || true
               cp -r "$MDIR"/* pages-out/myportfolio/media/ 2>/dev/null || true
             fi
           done
-          HTML_FILE=$(find . -not -path "./node_modules/*" -not -path "./.git/*" \( -name "index.html" -o -name "_shell.html" -o -name "200.html" \) | head -n 1)
-          BUILD_DIR=$(dirname "$HTML_FILE")
-          echo "Found HTML file: $HTML_FILE in $BUILD_DIR"
-          cp -r "$BUILD_DIR"/* pages-out/
-          cp -r "$BUILD_DIR"/* pages-out/myportfolio/
-          PARENT_DIR=$(dirname "$BUILD_DIR")
-          if [ "$(basename "$BUILD_DIR")" = "myportfolio" ] && [ -d "$PARENT_DIR" ]; then
-            cp -rn "$PARENT_DIR"/* pages-out/ 2>/dev/null || true
-            cp -rn "$PARENT_DIR"/* pages-out/myportfolio/ 2>/dev/null || true
-          fi
+
+          # Ensure /media/ URLs in built HTML/JS resolve under /myportfolio/media/ on GitHub Pages
+          find pages-out -type f \( -name "*.html" -o -name "*.js" -o -name "*.css" \) -exec sed -i \
+            -e 's|"/media/|"/myportfolio/media/|g' \
+            -e "s|'/media/|'/myportfolio/media/|g" {} +
+
+          # Fallback entry HTML if the build only emitted _shell.html or 200.html
           if [ ! -f "pages-out/index.html" ]; then
-            cp "$HTML_FILE" pages-out/index.html
+            ENTRY_HTML=$(find pages-out -maxdepth 2 \( -name "_shell.html" -o -name "200.html" \) | head -n 1)
+            [ -n "$ENTRY_HTML" ] && cp "$ENTRY_HTML" pages-out/index.html
           fi
+          if [ ! -f "pages-out/myportfolio/index.html" ] && [ -f "pages-out/index.html" ]; then
+            cp pages-out/index.html pages-out/myportfolio/index.html
+          fi
+
           cp pages-out/index.html pages-out/404.html
 
       - name: Upload Pages artifact

@@ -38,17 +38,15 @@ jobs:
       - name: Prepare Pages directory
         run: |
           mkdir -p pages-out
-          if [ -f ".output/public/index.html" ]; then
-            cp -r .output/public/* pages-out/
-          elif [ -f "dist/client/index.html" ]; then
-            cp -r dist/client/* pages-out/
-          elif [ -f "dist/index.html" ]; then
-            cp -r dist/* pages-out/
-          else
-            echo "Could not find index.html! Build directory contents:"
-            find . -maxdepth 3 -name "index.html"
+          INDEX_FILE=$(find . -not -path "./node_modules/*" -not -path "./.git/*" -name "index.html" | head -n 1)
+          if [ -z "$INDEX_FILE" ]; then
+            echo "No index.html found anywhere after build!"
+            find . -maxdepth 4 -not -path "./node_modules/*" -not -path "./.git/*"
             exit 1
           fi
+          BUILD_DIR=$(dirname "$INDEX_FILE")
+          echo "Found index.html in: $BUILD_DIR"
+          cp -r "$BUILD_DIR"/* pages-out/
           cp pages-out/index.html pages-out/404.html
 
       - name: Upload Pages artifact

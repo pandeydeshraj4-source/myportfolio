@@ -38,15 +38,18 @@ jobs:
       - name: Prepare Pages directory
         run: |
           mkdir -p pages-out
-          INDEX_FILE=$(find . -not -path "./node_modules/*" -not -path "./.git/*" -name "index.html" | head -n 1)
-          if [ -z "$INDEX_FILE" ]; then
-            echo "No index.html found anywhere after build!"
-            find . -maxdepth 4 -not -path "./node_modules/*" -not -path "./.git/*"
+          HTML_FILE=$(find . -not -path "./node_modules/*" -not -path "./.git/*" \( -name "index.html" -o -name "_shell.html" -o -name "200.html" \) | head -n 1)
+          if [ -z "$HTML_FILE" ]; then
+            echo "No HTML shell found! Listing all files in build outputs:"
+            find . -maxdepth 5 -not -path "./node_modules/*" -not -path "./.git/*"
             exit 1
           fi
-          BUILD_DIR=$(dirname "$INDEX_FILE")
-          echo "Found index.html in: $BUILD_DIR"
+          BUILD_DIR=$(dirname "$HTML_FILE")
+          echo "Found HTML file: $HTML_FILE in $BUILD_DIR"
           cp -r "$BUILD_DIR"/* pages-out/
+          if [ ! -f "pages-out/index.html" ]; then
+            cp "$HTML_FILE" pages-out/index.html
+          fi
           cp pages-out/index.html pages-out/404.html
 
       - name: Upload Pages artifact
